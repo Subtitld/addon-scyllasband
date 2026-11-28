@@ -10,12 +10,14 @@ below with its LiteRT backend. LiteRT is Google's prebuilt 2.2.0 runtime,
 downloaded from Google's bucket and checked against the sha256 pinned here.
 
     python tools/build_native.py            # needs git, cmake and a C++17 compiler
+    ONNXRUNTIME_LIBRARY=.../libonnxruntime.so.1.31.1 python3.14 tools/build_native.py   # on Haiku
 
 Output, all of it copied into the frozen add-on:
 
     build/assets/libLiteRt.so          libscyllasband_native.so        (Linux)
     build/assets/libLiteRt.dylib       libscyllasband_native.dylib     (macOS)
     build/assets/libLiteRt.dll         scyllasband_native.dll          (Windows)
+    build/assets/libonnxruntime.so.1   libscyllasband_native.so        (Haiku)
 
 On Linux the C++ runtime is linked statically (-static-libstdc++
 -static-libgcc), so the library needs only glibc; LiteRT's prebuilt needs glibc
@@ -23,11 +25,18 @@ On Linux the C++ runtime is linked statically (-static-libstdc++
 Google ships without an import library, gets one made from its export table.
 On macOS the library looks for LiteRT beside itself (@loader_path) and is
 re-signed ad hoc after that change.
+
+Google ships LiteRT for those three systems only. On Haiku libscyllasband is
+built with its ONNX Runtime backend instead, on the ONNX Runtime 1.31.1 that
+Subtitld's onnxruntime_python3.14 Haiku package is built from: its
+libonnxruntime.so, which ONNXRUNTIME_LIBRARY names, goes in build/assets/ as
+libonnxruntime.so.1. The add-on then downloads the release's ONNX bundle.
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
 import platform
 import shutil
 import struct
@@ -70,6 +79,8 @@ def platform_label() -> str:
         return 'macos-arm64'
     if sys.platform == 'win32' and machine in ('amd64', 'x86_64'):
         return 'windows-x86_64'
+    if sys.platform.startswith('haiku') and machine in ('x86_64', 'bepc'):
+        return 'haiku-x86_64'
     raise SystemExit(f'unsupported build platform: {sys.platform} {machine}')
 
 
@@ -155,37 +166,54 @@ def import_library(dll: Path) -> Path:
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
-def build(label: str, litert: Path) -> Path:
+def onnxruntime_library() -> Path:
+    """Haiku: the libonnxruntime.so that ONNXRUNTIME_LIBRARY names."""
+    named = (os.environ.get('ONNXRUNTIME_LIBRARY') or '').strip()
+    if not named or not Path(named).is_file():
+        raise SystemExit('FATAL: on Haiku, ONNXRUNTIME_LIBRARY must name the libonnxruntime.so built there')
+    return Path(named).resolve()
+
+
+def build(label: str, runtime: Path) -> Path:
     tree = BUILD / 'cmake'
+    backend = 'onnx' if label == 'haiku-x86_64' else 'litert'
     args = ['cmake', '-S', SOURCE / 'libscyllasband', '-B', tree, '-DCMAKE_BUILD_TYPE=Release',
-            '-DSCYLLASBAND_BACKEND=litert', '-DSCYLLASBAND_BUILD_TESTS=OFF', '-DSCYLLASBAND_BUILD_TOOLS=ON']
-    if label == 'linux-x86_64':
+            f'-DSCYLLASBAND_BACKEND={backend}', '-DSCYLLASBAND_BUILD_TESTS=OFF', '-DSCYLLASBAND_BUILD_TOOLS=ON']
+    if label == 'haiku-x86_64':
+        # No search path: libscyllasband's own is the build machine's ONNX
+        # Runtime folder. The add-on loads libonnxruntime.so.1 first instead.
+        args += [f'-DSCYLLASBAND_ONNXRUNTIME_LIBRARY={runtime}', '-DCMAKE_SKIP_RPATH=ON']
+    elif label == 'linux-x86_64':
         args.append('-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -static-libgcc')
         args.append('-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc')
     elif label == 'macos-arm64':
         args.append('-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0')
     elif label == 'windows-x86_64':
-        args += [f'-DSCYLLASBAND_LITERT_LIBRARY={import_library(litert)}',
+        args += [f'-DSCYLLASBAND_LITERT_LIBRARY={import_library(runtime)}',
                  '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded', '-DCMAKE_POLICY_DEFAULT_CMP0091=NEW']
     run(args)
     run(['cmake', '--build', tree, '--config', 'Release', '--parallel'])
     names = {'linux-x86_64': 'libscyllasband_native.so', 'macos-arm64': 'libscyllasband_native.dylib',
-             'windows-x86_64': 'scyllasband_native.dll'}
+             'windows-x86_64': 'scyllasband_native.dll', 'haiku-x86_64': 'libscyllasband_native.so'}
     candidates = [p for p in tree.rglob(names[label]) if p.is_file()]
     if not candidates:
         raise SystemExit(f'FATAL: the build made no {names[label]}')
     return candidates[0].resolve()
 
 
-def install(label: str, library: Path, litert: Path) -> None:
+def install(label: str, library: Path, runtime: Path) -> None:
     if ASSETS.exists():
         shutil.rmtree(ASSETS)
     ASSETS.mkdir(parents=True)
     names = {'linux-x86_64': 'libscyllasband_native.so', 'macos-arm64': 'libscyllasband_native.dylib',
-             'windows-x86_64': 'scyllasband_native.dll'}
+             'windows-x86_64': 'scyllasband_native.dll', 'haiku-x86_64': 'libscyllasband_native.so'}
     native = ASSETS / names[label]
     shutil.copyfile(library, native)
-    shutil.copyfile(litert, ASSETS / litert.name)
+    # Under the name libscyllasband asks for (its soname), so the add-on's
+    # preload is what the loader finds.
+    shutil.copyfile(runtime, ASSETS / ('libonnxruntime.so.1' if label == 'haiku-x86_64' else runtime.name))
+    if label == 'haiku-x86_64':
+        run(['strip', '--strip-unneeded', ASSETS / 'libonnxruntime.so.1', native])
     if label == 'linux-x86_64':
         if shutil.which('patchelf'):
             run(['patchelf', '--set-rpath', '$ORIGIN', native])
@@ -205,9 +233,9 @@ def install(label: str, library: Path, litert: Path) -> None:
 def main() -> int:
     label = platform_label()
     checkout()
-    litert = fetch_litert(label)
-    library = build(label, litert)
-    install(label, library, litert)
+    runtime = onnxruntime_library() if label == 'haiku-x86_64' else fetch_litert(label)
+    library = build(label, runtime)
+    install(label, library, runtime)
     return 0
 
 

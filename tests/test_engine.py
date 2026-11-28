@@ -55,4 +55,5 @@ def test_a_missing_library_is_an_engine_error(monkeypatch, tmp_path):
 def test_the_built_library_loads_and_reports_abi_3(monkeypatch):
     monkeypatch.delenv('SCYLLASBAND_ASSETS', raising=False)
     monkeypatch.setattr(engine, '_lib', None)
-    assert engine.runtime_version() == 'libscyllasband 3.0.0 (litert)'
+    backend = 'onnx' if engine.HAIKU else 'litert'
+    assert engine.runtime_version() == f'libscyllasband 3.0.0 ({backend})'
