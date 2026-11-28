@@ -108,7 +108,8 @@ def pyinstaller_licence() -> tuple[Path, str]:
 def assemble(bundle: Path, out: Path) -> list[tuple[str, str, str]]:
     if out.exists():
         shutil.rmtree(out)
-    shutil.copytree(REPO_ROOT / 'THIRD_PARTY_LICENSES', out)
+    # onnxruntime/ is the Haiku archive's (tools/build_haiku.py); the frozen builds carry LiteRT.
+    shutil.copytree(REPO_ROOT / 'THIRD_PARTY_LICENSES', out, ignore=lambda folder, names: {'onnxruntime'} & set(names))
 
     python_licence = cpython_licence()
     (out / 'python').mkdir()

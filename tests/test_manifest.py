@@ -12,6 +12,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
@@ -60,8 +62,22 @@ def test_the_licence_is_spelled_out():
     assert 'Vocos' in (licences / 'models' / 'THIRD_PARTY_NOTICES.md').read_text(encoding='utf-8')
 
 
-def test_pins_name_one_revision_and_the_whole_bundle():
-    data = pins()
+# The LiteRT bundle everywhere but Haiku, where libscyllasband runs on ONNX Runtime.
+_GRAPHS = {'pins.json': ('litert/g2p.tflite', 'litert/vocoder.tflite', 'litert/vector_estimator.tflite',
+                         'litert/duration_predictor.tflite'),
+           'pins-onnx.json': ('onnx/g2p/model.onnx', 'onnx/components/vocoder.onnx',
+                              'onnx/components/vector_estimator.onnx', 'onnx/components/duration_predictor.onnx',
+                              'onnx/components/shared_weights.bin')}
+
+
+def test_this_platform_reads_its_own_pins():
+    name = 'pins-onnx.json' if sys.platform.startswith('haiku') else 'pins.json'
+    assert pins() == json.loads((REPO_ROOT / 'scyllasband_addon' / name).read_text(encoding='utf-8'))
+
+
+@pytest.mark.parametrize('name', sorted(_GRAPHS))
+def test_pins_name_one_revision_and_the_whole_bundle(name):
+    data = json.loads((REPO_ROOT / 'scyllasband_addon' / name).read_text(encoding='utf-8'))
     assert data['repo'] == 'spybyscript/scyllasband'
     assert _REVISION.match(data['revision']) and data['tag'].startswith('v3-')
     assert MANIFEST['models'][0]['revision'] == data['revision']
@@ -70,8 +86,7 @@ def test_pins_name_one_revision_and_the_whole_bundle():
     for pin in data['files']:
         assert _SHA256.match(pin['sha256']) and pin['size'] > 0, pin['path']
         assert pin['path'].startswith(data['bundle'] + '/') or pin['path'] in ('LICENSE', 'THIRD_PARTY_NOTICES.md')
-    for needed in ('manifest.json', 'assets/voices.json', 'litert/g2p.tflite', 'litert/vocoder.tflite',
-                   'litert/vector_estimator.tflite', 'litert/duration_predictor.tflite'):
+    for needed in ('manifest.json', 'assets/voices.json', *_GRAPHS[name]):
         assert f'{data["bundle"]}/{needed}' in paths, needed
     # The licence shipped in THIRD_PARTY_LICENSES/models is the pinned one.
     import hashlib

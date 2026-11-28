@@ -47,8 +47,15 @@ class Cancelled(Exception):
     """The line was cancelled."""
 
 
+HAIKU = sys.platform.startswith('haiku')
+
+
 def pins() -> dict:
-    return json.loads((_PACKAGE / 'pins.json').read_text(encoding='utf-8'))
+    """The model files to download: the ONNX bundle on Haiku, where
+    libscyllasband runs on ONNX Runtime (LiteRT has no Haiku build), the
+    LiteRT one elsewhere."""
+    name = 'pins-onnx.json' if HAIKU else 'pins.json'
+    return json.loads((_PACKAGE / name).read_text(encoding='utf-8'))
 
 
 def assets_dir() -> Path:
@@ -62,7 +69,10 @@ def assets_dir() -> Path:
 
 
 def library_names() -> tuple[str, str]:
-    """(LiteRT, libscyllasband) file names on this platform."""
+    """(graph runtime, libscyllasband) file names on this platform: LiteRT,
+    or ONNX Runtime on Haiku."""
+    if HAIKU:
+        return 'libonnxruntime.so.1', 'libscyllasband_native.so'
     if sys.platform == 'win32':
         return 'libLiteRt.dll', 'scyllasband_native.dll'
     if sys.platform == 'darwin':
@@ -128,22 +138,22 @@ _lib_lock = threading.Lock()
 
 
 def load_library():
-    """Load libLiteRt and libscyllasband from assets_dir(), once."""
+    """Load the graph runtime and libscyllasband from assets_dir(), once."""
     global _lib
     with _lib_lock:
         if _lib is not None:
             return _lib
         folder = assets_dir()
-        litert_name, native_name = library_names()
+        runtime_name, native_name = library_names()
         native = folder / native_name
         if not native.is_file():
             raise EngineError(f'The Scylla\'s Band runtime is missing from the add-on: {native}')
         try:
             if sys.platform == 'win32':
                 os.add_dll_directory(str(folder))
-            # LiteRT first, globally: libscyllasband then finds it already
-            # loaded, whatever its own search path says.
-            ctypes.CDLL(str(folder / litert_name), mode=getattr(ctypes, 'RTLD_GLOBAL', 0))
+            # The graph runtime first, globally: libscyllasband then finds it
+            # already loaded, whatever its own search path says.
+            ctypes.CDLL(str(folder / runtime_name), mode=getattr(ctypes, 'RTLD_GLOBAL', 0))
             lib = ctypes.CDLL(str(native))
         except OSError as exc:
             raise EngineError(f'Could not load the Scylla\'s Band runtime: {exc}') from exc

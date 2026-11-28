@@ -1,0 +1,203 @@
+{
+  "repo": "spybyscript/scyllasband",
+  "tag": "v3-20261104",
+  "revision": "c343e019402fd3aa3f6976e3ae016414c524c2d0",
+  "bundle": "onnx",
+  "files": [
+    {
+      "path": "onnx/assets/fixed_references.json",
+      "size": 1555673,
+      "sha256": "f227c55cab5f6b8cffa33c3dd743e69b26c7e446be5b9cd9a286095cabaa249e"
+    },
+    {
+      "path": "onnx/assets/g2p/export_config.json",
+      "size": 928,
+      "sha256": "0ec5ea81f346521f3a5c9c4a90b939c6b5143b1a11cc5e74b9902969db56e568"
+    },
+    {
+      "path": "onnx/assets/g2p/language_map.json",
+      "size": 844,
+      "sha256": "b3db2048b492799f8746b43001e0f7411eb5d359e17cabc6bfce4a7bccbfdd99"
+    },
+    {
+      "path": "onnx/assets/g2p/normalization.json",
+      "size": 1090,
+      "sha256": "f9ca4fe4e4eca5e02b6f2874f5da6ede8b44b25c71c3c6ac00f96d7397024de6"
+    },
+    {
+      "path": "onnx/assets/g2p/phoneme_dict.json",
+      "size": 93,
+      "sha256": "9cfb40b2fd31d7a32351c33f90230062554a4dc0a44e89f722de211d42ed1875"
+    },
+    {
+      "path": "onnx/assets/g2p/pronunciation_overrides.json",
+      "size": 80,
+      "sha256": "a1f311379b76cb44719a2242a93a4046ff5f344cdac613374288234c2817eb59"
+    },
+    {
+      "path": "onnx/assets/g2p/tokenizer.json",
+      "size": 7769,
+      "sha256": "4843d57a422b0a6045bbc6fc9a99afa329126a6742ff95ebcefcda660f3ee474"
+    },
+    {
+      "path": "onnx/assets/languages.json",
+      "size": 289,
+      "sha256": "f2af2233d0a1c0dbb6e6236fd57592d12da84262fdd1a336ead1ee83a657e2ae"
+    },
+    {
+      "path": "onnx/assets/phone_vocab.json",
+      "size": 1793,
+      "sha256": "83e6457a69948edbd9a94b404c22fd408c263eb0d0b5acaafa4926e994587721"
+    },
+    {
+      "path": "onnx/assets/voices.json",
+      "size": 613,
+      "sha256": "64b1b317b859e8b98d2802ecc2ff5be7edfcb82d4c641a4aa4a5a4d18fc4841b"
+    },
+    {
+      "path": "onnx/manifest.json",
+      "size": 31335,
+      "sha256": "b47a3ef55ac22830de9c490572a8fe3772ec77a557b1668337cc3ae6b70168d9"
+    },
+    {
+      "path": "onnx/onnx/components/duration_predictor.onnx",
+      "size": 285353,
+      "sha256": "b9c93f9e1819b9169f87cd6d9261cb2194cbf46f13407a279aad90fc5d122d48"
+    },
+    {
+      "path": "onnx/onnx/components/pitch_context_encoder.onnx",
+      "size": 65849,
+      "sha256": "bfcca781a5e1d149c1ed624f61bbd6f3161ee51a4b822eaf8f7c9263afbbc288"
+    },
+    {
+      "path": "onnx/onnx/components/pitch_estimator.onnx",
+      "size": 2031547,
+      "sha256": "f05caa16ef9a9516d5037ff7765b68cee6991bdf91dc3f588461d2fdbc35d950"
+    },
+    {
+      "path": "onnx/onnx/components/pitch_estimator_128.onnx",
+      "size": 619451,
+      "sha256": "09d27a5bc9bec16f6b7399edf924a64cd82fe006c39ba0abe60de838c937538d"
+    },
+    {
+      "path": "onnx/onnx/components/pitch_estimator_256.onnx",
+      "size": 821179,
+      "sha256": "3baeb767d616a0b7d3cede0919d73ecb910bf44cc8cee25de6f31cf1087be544"
+    },
+    {
+      "path": "onnx/onnx/components/pitch_estimator_384.onnx",
+      "size": 1022907,
+      "sha256": "835ef356dc31b8d66e0ec21be2f2151d7ea257ae75b341219111fe137e1dc894"
+    },
+    {
+      "path": "onnx/onnx/components/pitch_estimator_512.onnx",
+      "size": 1224635,
+      "sha256": "f2ef48ef221b80bc081b32861c2ed5d3f5b597871ad6797139bea2ac99ad3e5e"
+    },
+    {
+      "path": "onnx/onnx/components/pitch_estimator_768.onnx",
+      "size": 1628091,
+      "sha256": "84fda439244b4a30258c61b31e9e70400a5ffd537c7a7a61cf0a1a61456b240d"
+    },
+    {
+      "path": "onnx/onnx/components/shared_weights.bin",
+      "size": 242837184,
+      "sha256": "b277a31a746bc5bc358198b4064824544dbb92176624a276d87ef5e9146ee0af"
+    },
+    {
+      "path": "onnx/onnx/components/shared_weights.json",
+      "size": 1388137,
+      "sha256": "fdfb438da7752d86c6b7deca123dd5e84313ca0e03add0c5b12d5cceaea6c2f7"
+    },
+    {
+      "path": "onnx/onnx/components/vector_context_encoder.onnx",
+      "size": 66364,
+      "sha256": "92d919d9c94afb96ddf5e598d9f58783bbc2a071d4836883b617c271d8090aa7"
+    },
+    {
+      "path": "onnx/onnx/components/vector_estimator.onnx",
+      "size": 2801868,
+      "sha256": "b113775c147ddc01a4e7f13da108e24a728618b8078793d5f3df3b3b3f82a97b"
+    },
+    {
+      "path": "onnx/onnx/components/vector_estimator_128.onnx",
+      "size": 916679,
+      "sha256": "50db3a3f224483d93ab5a3714096e2a91f267bf83dc4605e33d7b636fc350a07"
+    },
+    {
+      "path": "onnx/onnx/components/vector_estimator_256.onnx",
+      "size": 1185991,
+      "sha256": "18a24829b3fe2f4feee8c0b1b697fc02444339a685921c30ea944d06b554a793"
+    },
+    {
+      "path": "onnx/onnx/components/vector_estimator_384.onnx",
+      "size": 1455303,
+      "sha256": "9d161df9ab8c396701093013a9effaabda2de45446c6ccb566507154bbf44968"
+    },
+    {
+      "path": "onnx/onnx/components/vector_estimator_512.onnx",
+      "size": 1724615,
+      "sha256": "fc09ee20b59c8d1c3d8d18c12cb332fa728199758b18ff5fb8c7971d0a01a402"
+    },
+    {
+      "path": "onnx/onnx/components/vector_estimator_768.onnx",
+      "size": 2263240,
+      "sha256": "b74817fdcfae8e92041538242fff900b4b80d6eaf2e37321bcd17c14033406fe"
+    },
+    {
+      "path": "onnx/onnx/components/vocoder.onnx",
+      "size": 122571,
+      "sha256": "56dec53a1964f490da136eedef6e1f3e06d7c0eb403baebb87d635a7e0debe7b"
+    },
+    {
+      "path": "onnx/onnx/components/vocoder_128.onnx",
+      "size": 122571,
+      "sha256": "0584bcd2e8cce5cbd4af4da493d1c181fc48604de84d59281ad7675abfbaa92b"
+    },
+    {
+      "path": "onnx/onnx/components/vocoder_256.onnx",
+      "size": 122570,
+      "sha256": "cb7b3336a4b11ce41b95a29562e6581233f6f2f235a183aa21550ecdc5a60564"
+    },
+    {
+      "path": "onnx/onnx/components/vocoder_384.onnx",
+      "size": 122571,
+      "sha256": "1be64196d6f997db387b0357e6e0dcafa4c9c3ceae020c087159f84517b6c9ec"
+    },
+    {
+      "path": "onnx/onnx/components/vocoder_512.onnx",
+      "size": 122571,
+      "sha256": "8d01ac6c7388ceb127fe6d871536eff25c99e1bc89874587ae984de2e1213d80"
+    },
+    {
+      "path": "onnx/onnx/components/vocoder_768.onnx",
+      "size": 122572,
+      "sha256": "5aac88a992e767157f947291122b900e444efdd6ccc2f374a03db14bc1d58d8e"
+    },
+    {
+      "path": "onnx/onnx/g2p/model.onnx",
+      "size": 40420257,
+      "sha256": "b733b7cedef6ec1c1822771f8b5d7ce430fdc7b4c4d7aac0617044419d0e3296"
+    },
+    {
+      "path": "onnx/onnx/g2p/phoneme_dict.json",
+      "size": 93,
+      "sha256": "9cfb40b2fd31d7a32351c33f90230062554a4dc0a44e89f722de211d42ed1875"
+    },
+    {
+      "path": "onnx/onnx/g2p/tokenizer.json",
+      "size": 7769,
+      "sha256": "4843d57a422b0a6045bbc6fc9a99afa329126a6742ff95ebcefcda660f3ee474"
+    },
+    {
+      "path": "LICENSE",
+      "size": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 2829,
+      "sha256": "757a3eca5f8284352d471887af2c31b65c5d23d2a642f0ae77e6a11c150dba39"
+    }
+  ]
+}
