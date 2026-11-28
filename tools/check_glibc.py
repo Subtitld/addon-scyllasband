@@ -20,7 +20,7 @@ to it. So does GLIBC_PRIVATE, which only glibc's own libraries use (a bundled
 copy of one, libmvec say, works with the glibc it came from and no other), a
 glibc version name this check does not know, and an ELF file it cannot read.
 
-    python tools/check_glibc.py scyllasband-26.11.2-linux-x86_64.zip
+    python tools/check_glibc.py scyllasband-26.11.3-linux-x86_64.zip
     python tools/check_glibc.py --max 2.28 dist/scyllasband-addon
 """
 
